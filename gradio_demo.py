@@ -1,5 +1,16 @@
 from typing import Optional
 
+# 在 CPU/Mac 上加载 Florence2 时，建模文件会检查 flash_attn；实际使用 attn_implementation="sdpa"，注入占位模块使检查通过
+# fix by solly
+import sys
+import types
+if "flash_attn" not in sys.modules:
+    stub = types.ModuleType("flash_attn")
+    # 占位 __spec__，避免 importlib.util.find_spec 报 "flash_attn.__spec__ is None"
+    stub.__spec__ = types.SimpleNamespace(name="flash_attn", loader=None, origin="built-in")
+    sys.modules["flash_attn"] = stub
+# end
+
 import gradio as gr
 import numpy as np
 import torch
